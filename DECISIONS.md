@@ -26,3 +26,13 @@ Structured record of baseline findings, architectural decisions, safety blocks, 
 - **Context:** When reviewing how `scripts/clawback.py` behaves, I initially expected only the ~12 explicitly named `CUST-REPEAT-*` accounts to be falsely flagged.
 - **What changed:** Running the actual read-only SQL query against `data/ledger.db` revealed **3,070** distinct customers with `COUNT(*) > 1` `POSTED` entries because normal `CUST-1000..CUST-9999` IDs naturally repeat across 10,500 orders.
 - **What we will now do:** Use the exact verified figure (**3,070 innocent customers**) in `UNDERSTANDING.md` and `REPORT.md`, and explicitly note this initial underestimate under "What the agent got wrong".
+
+## Decision 003 — Phase 3 Reconciliation, Fixes & Remediation Policy
+- **Date:** 2026-12-29
+- **What we verified:**
+  - `scripts/reconcile.py` independently matched **exact `$41,212.87`** (`$0.00` unexplained remainder): `$16,842.30` double refunds (43 tx / 43 customers), `$14,518.45` blind retries & crashes (19 timeouts `$9,970.90` + 10 crashes `$4,547.55`), `$4,531.95` EUR stale FX rate (1,250/1,250 formula-verified), and `$5,320.17` Oct 31 UTC cutoff shift (18 tx).
+  - Running `scripts/clawback.py` would wrongly re-charge **3,070 innocent customers** for **`$893,763.20`** with **0 overlap** against the 43 actually double-paid customers.
+  - All 13 automated tests (`tests/test_basic.py` untouched + `tests/test_reconciliation_and_fixes.py`) pass, and `loadgen` with all failures enabled (`timeout=0.20, slow=0.25, crash=0.15, dup=0.30`) produced **`$0.00` discrepancy**, **0 duplicates**, and **0 missing records**.
+- **Correction caught during reconciliation:** Inline comments in `scripts/generate_baseline_data.py` had speculated medium duplicates totaled `$2,306.65` and large totaled `$14,345.76`. Verified `scripts/reconcile.py` output shows the true sums are **`$2,248.65`** (18 medium) and **`$14,403.76`** (11 large), with small unchanged at **`$189.89`** (14 small) — still summing to exact `$16,842.30`.
+- **Remediation decision:** Do NOT charge any customer silently. Write off **14 small (< `$25`, `$189.89`)**, send polite voluntary-return outreach to **18 medium (`$25–$249.99`, `$2,248.65`)**, and run urgent formal Finance/Support contact with full documentation for **11 large (`>= $250`, `$14,403.76`, 85.5% of duplicate dollars)**. Only initiate card re-charge after explicit written customer authorization (or contractual/legal notice where authorized).
+
