@@ -36,3 +36,14 @@ Structured record of baseline findings, architectural decisions, safety blocks, 
 - **Correction caught during reconciliation:** Inline comments in `scripts/generate_baseline_data.py` had speculated medium duplicates totaled `$2,306.65` and large totaled `$14,345.76`. Verified `scripts/reconcile.py` output shows the true sums are **`$2,248.65`** (18 medium) and **`$14,403.76`** (11 large), with small unchanged at **`$189.89`** (14 small) — still summing to exact `$16,842.30`.
 - **Remediation decision:** Do NOT charge any customer silently. Write off **14 small (< `$25`, `$189.89`)**, send polite voluntary-return outreach to **18 medium (`$25–$249.99`, `$2,248.65`)**, and run urgent formal Finance/Support contact with full documentation for **11 large (`>= $250`, `$14,403.76`, 85.5% of duplicate dollars)**. Only initiate card re-charge after explicit written customer authorization (or contractual/legal notice where authorized).
 
+## Decision 004 — Phase 5 Full-Stack Web Dashboard (FastAPI + SQLite + React/Vite)
+- **Date:** 2026-12-29
+- **Context:** Requested a production-style full-stack web dashboard (`backend/` + `frontend/`) presenting the October 2026 reconciliation interactively without altering core stdlib audit code, `data/ledger.db`, or git history.
+- **Architectural decisions:**
+  - Isolated FastAPI/Uvicorn dependencies inside `backend/.venv/` (ignored by `.gitignore`) so the core repository's stdlib-only test command (`py -3.12 -m unittest discover -s tests -v`) remains completely unaffected.
+  - Seeded `backend/reconciliation.db` read-only from the real `data/ledger.db`, `data/settlements/*.csv`, `data/fx_rates.csv`, and `logs/worker/*.log` using integer cents (`INTEGER`) to eliminate IEEE-754 drift.
+  - Enforced zero hardcoded numbers in the React UI: every KPI, chart value, root-cause total, transaction row, remediation tier, and clawback false-positive metric is queried live from SQLite through FastAPI (`/api/health`, `/api/summary`, `/api/causes`, `/api/transactions`, `/api/remediation`, `POST /api/reconcile`).
+  - Kept `scripts/clawback.py` strictly unexecuted; displayed its blast radius (`3,070` false positives / `$893,763.20` / `0` overlap / `43` missed) purely as read-only safety analysis.
+  - Preserved all existing git commits cleanly without squashing, amending, or rewriting history.
+
+
