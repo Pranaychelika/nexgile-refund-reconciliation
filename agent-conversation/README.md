@@ -1,10 +1,8 @@
 # Agent Conversation Archive
 
-Place the full exported conversation transcript, plans, walkthroughs, and screenshots from this Nexgile System Test session inside this directory (`agent-conversation/`).
+This directory contains the exported conversation record for this Nexgile System Test – Question 1 session:
 
-Suggested contents:
-- Exported markdown/JSON transcript of the full session
-- Screenshots of key investigation, test, and reconciliation outputs
-- Any walkthrough or plan artifacts generated during the session
+- `conversation_transcript.md` — Clean chronological transcript of user requests, assistant responses, and tool action summaries (generated from the session transcript log).
+- Note: Any additional UI screenshots captured manually by the candidate may also be placed in this folder if desired.
 
 No automated code or tests depend on files placed here.
